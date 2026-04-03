@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBTI - IB 학습자상 유형 검사</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf6ee; --card: #ffffff; --primary: #ff6b35; --secondary: #4ecdc4;
+    --accent: #ffe66d; --text: #2d2d2d; --muted: #888; --border: #e8ddd0;
+    --shadow: 0 4px 20px rgba(255,107,53,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nanum Gothic', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  #intro { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:40px 20px; text-align:center; }
+  .logo-badge { background:var(--primary); color:#fff; font-family:'Jua',sans-serif; font-size:2.8rem; padding:18px 36px; border-radius:24px; margin-bottom:16px; box-shadow:6px 6px 0 #c44a1a; letter-spacing:4px; }
+  .logo-sub { font-family:'Jua',sans-serif; font-size:1.1rem; color:var(--muted); margin-bottom:32px; }
+  .ib-learner-grid { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:480px; margin-bottom:36px; }
+  .ib-chip { background:#fff; border:2px solid var(--border); border-radius:20px; padding:6px 14px; font-size:0.8rem; color:var(--muted); }
+  .intro-desc { font-size:1rem; line-height:1.8; color:#555; max-width:400px; margin-bottom:36px; }
+  .name-input-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; margin-bottom:28px; }
+  .name-input { font-family:'Nanum Gothic',sans-serif; font-size:1.1rem; padding:14px 24px; border:2.5px solid var(--border); border-radius:16px; background:#fff; outline:none; width:240px; text-align:center; transition:border 0.2s; }
+  .name-input:focus { border-color:var(--primary); }
+  .start-btn { font-family:'Jua',sans-serif; font-size:1.3rem; background:var(--primary); color:#fff; border:none; border-radius:20px; padding:18px 48px; cursor:pointer; box-shadow:4px 4px 0 #c44a1a; transition:transform 0.1s,box-shadow 0.1s; }
+  .start-btn:hover { transform:translate(-2px,-2px); box-shadow:6px 6px 0 #c44a1a; }
+
+  #quiz { display:none; padding:24px 16px 60px; max-width:600px; margin:0 auto; }
+  .progress-wrap { margin-bottom:24px; }
+  .progress-label { font-size:0.85rem; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between; }
+  .progress-bar { height:10px; background:var(--border); border-radius:10px; overflow:hidden; }
+  .progress-fill { height:100%; background:linear-gradient(90deg,var(--primary),var(--secondary)); border-radius:10px; transition:width 0.5s ease; }
+  .section-header { font-family:'Jua',sans-serif; font-size:1.15rem; background:var(--accent); border-radius:16px; padding:12px 20px; margin-bottom:20px; display:flex; align-items:center; gap:10px; box-shadow:3px 3px 0 #d4ba00; }
+  .question-card { background:var(--card); border-radius:20px; border:2.5px solid var(--border); padding:24px; margin-bottom:16px; box-shadow:var(--shadow); transition:border-color 0.25s,box-shadow 0.25s; }
+  .question-card.answered { border-color:var(--secondary); box-shadow:0 4px 20px rgba(78,205,196,0.18); }
+  .q-number { font-size:0.75rem; color:var(--muted); margin-bottom:8px; }
+  .q-text { font-size:1.05rem; font-weight:700; line-height:1.6; margin-bottom:18px; }
+  .options { display:flex; gap:8px; }
+  .opt-btn { flex:1; font-family:'Nanum Gothic',sans-serif; font-size:0.9rem; font-weight:700; padding:12px 8px; border-radius:14px; border:2.5px solid var(--border); background:#fff; cursor:pointer; transition:all 0.18s; text-align:center; position:relative; overflow:hidden; }
+  .opt-btn:hover { border-color:#ccc; background:#f9f9f9; transform:translateY(-1px); }
+  .opt-btn.sel-a { background:#fff2ec; border-color:var(--primary); color:var(--primary); box-shadow:0 3px 0 #e05520; transform:translateY(-2px); }
+  .opt-btn.sel-a::after { content:"✔"; position:absolute; top:4px; right:8px; font-size:0.75rem; color:var(--primary); opacity:0.7; }
+  .opt-btn.sel-b { background:#f3f3f3; border-color:#999; color:#555; box-shadow:0 3px 0 #bbb; transform:translateY(-2px); }
+  .opt-btn.sel-b::after { content:"✔"; position:absolute; top:4px; right:8px; font-size:0.75rem; color:#999; opacity:0.7; }
+  .opt-btn.sel-c { background:#e6f9f8; border-color:var(--secondary); color:#1a9e96; box-shadow:0 3px 0 #2aada5; transform:translateY(-2px); }
+  .opt-btn.sel-c::after { content:"✔"; position:absolute; top:4px; right:8px; font-size:0.75rem; color:var(--secondary); opacity:0.7; }
+  .nav-btns { display:flex; justify-content:space-between; align-items:center; margin-top:32px; padding:0 4px; }
+  .nav-btn { font-family:'Jua',sans-serif; font-size:1rem; padding:14px 28px; border-radius:16px; border:none; cursor:pointer; transition:all 0.1s; }
+  .prev-btn { background:#eee; color:#555; }
+  .prev-btn:hover { background:#ddd; }
+  .next-btn { background:var(--primary); color:#fff; box-shadow:3px 3px 0 #c44a1a; }
+  .next-btn:hover { transform:translate(-1px,-1px); box-shadow:4px 4px 0 #c44a1a; }
+  .next-btn:disabled { background:#ddd; color:#aaa; box-shadow:none; cursor:not-allowed; transform:none; }
+  .answered-count { font-size:0.8rem; color:var(--muted); text-align:center; margin-top:16px; }
+
+  #result { display:none; padding:24px 16px 60px; max-width:600px; margin:0 auto; }
+
+  #captureArea {
+    background: linear-gradient(145deg, #fff8f4, #f0fdfb);
+    border-radius: 28px; border: 3px solid var(--border);
+    padding: 32px 28px 28px; margin-bottom: 20px;
+    box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  #captureArea::before {
+    content:''; position:absolute; top:-40px; right:-40px;
+    width:160px; height:160px;
+    background:radial-gradient(circle,rgba(255,107,53,0.08),transparent 70%);
+    border-radius:50%; pointer-events:none;
+  }
+  .sc-watermark { font-family:'Jua',sans-serif; font-size:0.8rem; color:#ccc; text-align:right; margin-bottom:16px; letter-spacing:2px; }
+  .sc-name { font-size:0.95rem; color:var(--muted); margin-bottom:6px; }
+  .sc-emoji { font-size:3.2rem; display:block; margin-bottom:8px; }
+  .sc-type { font-family:'Jua',sans-serif; font-size:3rem; color:var(--primary); letter-spacing:8px; margin-bottom:4px; }
+  .sc-typename { font-family:'Jua',sans-serif; font-size:1.4rem; color:var(--text); margin-bottom:20px; }
+  .sc-desc { font-size:0.92rem; line-height:1.75; color:#555; margin-bottom:20px; padding:14px 18px; background:rgba(255,255,255,0.8); border-radius:16px; border-left:4px solid var(--primary); }
+  .sc-axes { margin-bottom:20px; }
+  .sc-axis-row { margin-bottom:10px; }
+  .sc-axis-label { font-size:0.78rem; font-weight:700; margin-bottom:4px; display:flex; justify-content:space-between; }
+  .sc-bar { display:flex; height:12px; background:#f0f0f0; border-radius:10px; overflow:hidden; }
+  .sc-section { margin-bottom:16px; }
+  .sc-label { font-family:'Jua',sans-serif; font-size:0.85rem; color:var(--muted); margin-bottom:8px; }
+  .sc-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .sc-tag { font-size:0.82rem; font-weight:700; padding:7px 14px; border-radius:20px; border:2px solid; }
+  .sc-tag.main { background:#fff4f0; border-color:var(--primary); color:var(--primary); }
+  .sc-tag.grow { background:#e8f9f8; border-color:var(--secondary); color:#2a9d94; }
+  .inner-card { background:rgba(255,255,255,0.85); border-radius:18px; border:2px solid var(--border); padding:18px 20px; margin-top:14px; }
+  .inner-card h3 { font-family:'Jua',sans-serif; font-size:0.95rem; margin-bottom:10px; }
+  .inner-card p { font-size:0.9rem; line-height:1.7; color:#444; }
+  .inner-card .highlight { color:var(--primary); font-weight:800; }
+
+  .action-btns { display:flex; flex-direction:column; gap:12px; }
+  .share-img-btn { display:flex; align-items:center; justify-content:center; gap:10px; font-family:'Jua',sans-serif; font-size:1.15rem; background:linear-gradient(135deg,var(--primary),#ff8c5a); color:#fff; border:none; border-radius:20px; padding:18px; cursor:pointer; box-shadow:4px 4px 0 #c44a1a; transition:all 0.1s; }
+  .share-img-btn:hover { transform:translate(-2px,-2px); box-shadow:6px 6px 0 #c44a1a; }
+  .share-img-btn:disabled { background:#ddd; color:#aaa; box-shadow:none; cursor:not-allowed; transform:none; }
+  .retry-btn { display:block; width:100%; font-family:'Jua',sans-serif; font-size:1.1rem; padding:16px; border-radius:20px; border:2.5px solid var(--border); background:#fff; color:#666; cursor:pointer; }
+  .retry-btn:hover { background:#f5f5f5; }
+
+  .saving-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
+  .saving-overlay.show { display:flex; }
+  .saving-spinner { width:52px; height:52px; border:5px solid rgba(255,255,255,0.3); border-top-color:#fff; border-radius:50%; animation:spin 0.8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .saving-text { font-family:'Jua',sans-serif; font-size:1.1rem; color:#fff; }
+</style>
+</head>
+<body>
+
+<div class="saving-overlay" id="savingOverlay">
+  <div class="saving-spinner"></div>
+  <div class="saving-text">이미지 저장 중... 잠깐만요!</div>
+</div>
+
+<div id="intro">
+  <div class="logo-badge">IBTI</div>
+  <div class="logo-sub">IB Learner Profile Type Indicator</div>
+  <div class="ib-learner-grid">
+    <div class="ib-chip">🔍 탐구하는 사람</div><div class="ib-chip">🧠 사고하는 사람</div>
+    <div class="ib-chip">💬 의사소통하는 사람</div><div class="ib-chip">❤️ 배려하는 사람</div>
+    <div class="ib-chip">🌏 열린 마음을 가진 사람</div><div class="ib-chip">📏 원칙을 지키는 사람</div>
+    <div class="ib-chip">🚀 도전하는 사람</div><div class="ib-chip">📚 지식이 풍부한 사람</div>
+    <div class="ib-chip">🌱 성찰하는 사람</div><div class="ib-chip">⚖️ 균형 잡힌 사람</div>
+  </div>
+  <p class="intro-desc">나는 IB 학습자상 중 어떤 유형에 가장 가까울까요?<br>24개의 질문으로 나의 유형을 알아봐요! 🎉</p>
+  <div class="name-input-wrap">
+    <input class="name-input" id="studentName" type="text" placeholder="이름을 입력하세요" maxlength="10">
+  </div>
+  <button class="start-btn" onclick="startQuiz()">검사 시작하기 →</button>
+</div>
+
+<div id="quiz">
+  <div class="progress-wrap">
+    <div class="progress-label"><span id="progressText">진행 중...</span><span id="progressCount"></span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+  <div id="sectionHeader"></div>
+  <div id="questionsContainer"></div>
+  <div class="answered-count" id="answeredCount"></div>
+  <div class="nav-btns">
+    <button class="nav-btn prev-btn" id="prevBtn" onclick="prevSection()">← 이전</button>
+    <button class="nav-btn next-btn" id="nextBtn" onclick="nextSection()">다음 →</button>
+  </div>
+</div>
+
+<div id="result">
+  <div id="captureArea">
+    <div class="sc-watermark">IBTI · IB Learner Profile</div>
+    <div class="sc-name" id="scName"></div>
+    <div class="sc-emoji" id="scEmoji"></div>
+    <div class="sc-type" id="scType"></div>
+    <div class="sc-typename" id="scTypeName"></div>
+    <div class="sc-desc" id="scDesc"></div>
+    <div class="sc-axes" id="scAxes"></div>
+    <div class="sc-section">
+      <div class="sc-label">⭐ 나에게 가까운 학습자상</div>
+      <div class="sc-row" id="scMainTags"></div>
+    </div>
+    <div class="sc-section">
+      <div class="sc-label">🌱 더 발전시키면 좋은 학습자상</div>
+      <div class="sc-row" id="scGrowTags"></div>
+    </div>
+    <div class="inner-card" id="innerStrength"></div>
+    <div class="inner-card" id="innerGrowth"></div>
+  </div>
+
+  <div class="action-btns">
+    <button class="share-img-btn" id="saveBtn" onclick="saveImage()">📸 검사 결과 공유하기 (이미지 저장)</button>
+    <button class="retry-btn" onclick="resetQuiz()">🔄 다시 검사하기</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const SECTIONS=[
+  {title:"탐구형 vs 지식형",emoji:"🔍",axis:["I","K"],questions:[
+    {text:'"왜 그럴까?" 궁금한 게 많다',reverse:false},
+    {text:'새로운 것을 스스로 알아보는 게 재미있다',reverse:false},
+    {text:'질문을 만드는 것이 좋다',reverse:false},
+    {text:'이미 정리된 내용을 배우는 게 편하다',reverse:true},
+    {text:'모르는 것이 있으면 찾아보려고 한다',reverse:false},
+    {text:'선생님이 알려주는 내용을 그대로 배우는 게 좋다',reverse:true},
+  ]},
+  {title:"사고형 vs 공감형",emoji:"💡",axis:["T","C"],questions:[
+    {text:'문제를 풀 때 느낌보다 생각을 먼저 한다',reverse:false},
+    {text:'친구의 기분을 먼저 생각한다',reverse:true},
+    {text:'이유를 따져보는 것을 좋아한다',reverse:false},
+    {text:'친구가 슬퍼하면 같이 슬퍼진다',reverse:true},
+    {text:'옳고 그른 것을 따지는 편이다',reverse:false},
+    {text:'사람의 마음을 이해하는 것이 중요하다',reverse:true},
+  ]},
+  {title:"도전형 vs 신중형",emoji:"🚀",axis:["R","B"],questions:[
+    {text:'새로운 일에 도전하는 것이 재미있다',reverse:false},
+    {text:'실패할까 봐 걱정이 된다',reverse:true},
+    {text:'해보지 않은 것도 해보고 싶다',reverse:false},
+    {text:'안전한 방법을 선택하는 편이다',reverse:true},
+    {text:'어려운 일에도 도전해본다',reverse:false},
+    {text:'실수하지 않는 것이 더 중요하다',reverse:true},
+  ]},
+  {title:"개방형 vs 원칙형",emoji:"🌏",axis:["O","P"],questions:[
+    {text:'나와 다른 생각도 받아들일 수 있다',reverse:false},
+    {text:'규칙을 잘 지키는 것이 중요하다',reverse:true},
+    {text:'다양한 생각을 듣는 것이 좋다',reverse:false},
+    {text:'정해진 방법대로 하는 것이 편하다',reverse:true},
+    {text:'새로운 방식도 시도해보고 싶다',reverse:false},
+    {text:'규칙이 있으면 꼭 지켜야 한다',reverse:true},
+  ]},
+];
+
+const TYPES={
+  ITRO:{emoji:"🔍",name:"호기심 많은 도전가",desc:"새로운 것을 배우고 도전하는 걸 좋아해요. 어려운 문제도 포기하지 않아요.",strength:"질문을 많이 하고 탐구를 잘해요",growth:"다른 친구의 생각도 더 들어보기",main:["탐구하는 사람","도전하는 사람"],grow:["성찰하는 사람","균형 잡힌 사람"]},
+  ITRP:{emoji:"🧠",name:"생각하는 탐험가",desc:"깊이 생각하고 도전하는 스타일이에요. 스스로 해결하려는 힘이 강해요.",strength:"논리적으로 생각하기",growth:"규칙도 함께 중요하게 생각하기",main:["사고하는 사람","탐구하는 사람"],grow:["원칙을 지키는 사람","의사소통하는 사람"]},
+  ITBO:{emoji:"🌏",name:"열린 아이디어 뱅크",desc:"새로운 생각과 아이디어가 많아요. 다양한 의견을 잘 받아들여요.",strength:"창의적인 생각",growth:"끝까지 실천하는 힘 기르기",main:["열린 마음을 가진 사람","탐구하는 사람"],grow:["원칙을 지키는 사람","성찰하는 사람"]},
+  ITBP:{emoji:"📏",name:"신중한 문제 해결사",desc:"생각을 많이 하고 정확하게 행동해요. 규칙을 잘 지켜요.",strength:"실수 없이 꼼꼼하게 하기",growth:"새로운 도전도 해보기",main:["사고하는 사람","원칙을 지키는 사람"],grow:["도전하는 사람","열린 마음을 가진 사람"]},
+  ICRO:{emoji:"❤️",name:"따뜻한 도전가",desc:"친구를 배려하면서도 도전해요. 밝고 적극적인 성격이에요.",strength:"친구와 잘 어울리기",growth:"감정뿐 아니라 생각도 함께 사용하기",main:["배려하는 사람","도전하는 사람"],grow:["사고하는 사람","균형 잡힌 사람"]},
+  ICRP:{emoji:"🤝",name:"배려하는 탐험가",desc:"친구를 잘 도와주고 책임감이 있어요.",strength:"협동 활동",growth:"자신의 생각을 더 표현하기",main:["배려하는 사람","의사소통하는 사람"],grow:["사고하는 사람","도전하는 사람"]},
+  ICBO:{emoji:"🌈",name:"공감하는 아이디어형",desc:"친구의 마음을 잘 이해해요. 자유로운 생각을 좋아해요.",strength:"감정 이해하기",growth:"계획적으로 행동하기",main:["배려하는 사람","열린 마음을 가진 사람"],grow:["원칙을 지키는 사람","성찰하는 사람"]},
+  ICBP:{emoji:"📘",name:"따뜻한 모범생",desc:"배려심도 있고 규칙도 잘 지켜요.",strength:"책임감",growth:"새로운 방식도 시도하기",main:["배려하는 사람","원칙을 지키는 사람"],grow:["도전하는 사람","탐구하는 사람"]},
+  KTRO:{emoji:"📚",name:"논리적인 도전가",desc:"아는 것을 바탕으로 도전해요.",strength:"문제 해결",growth:"다양한 생각 받아들이기",main:["사고하는 사람","도전하는 사람"],grow:["열린 마음을 가진 사람","배려하는 사람"]},
+  KTRP:{emoji:"🧩",name:"계획형 해결사",desc:"계획을 세우고 문제를 해결해요.",strength:"체계적인 공부",growth:"유연하게 생각하기",main:["사고하는 사람","원칙을 지키는 사람"],grow:["열린 마음을 가진 사람","도전하는 사람"]},
+  KTBO:{emoji:"💡",name:"똑똑한 아이디어형",desc:"지식과 창의성 모두 갖춘 타입이에요.",strength:"아이디어 만들기",growth:"꾸준히 실천하기",main:["지식이 풍부한 사람","열린 마음을 가진 사람"],grow:["성찰하는 사람","원칙을 지키는 사람"]},
+  KTBP:{emoji:"📏",name:"꼼꼼한 완벽주의자",desc:"정확하고 규칙을 잘 지켜요.",strength:"실수가 적음",growth:"부담 내려놓기",main:["원칙을 지키는 사람","사고하는 사람"],grow:["도전하는 사람","열린 마음을 가진 사람"]},
+  KCRO:{emoji:"😊",name:"친절한 도전가",desc:"친구를 도우면서 도전도 잘해요.",strength:"긍정적인 태도",growth:"자신의 생각도 중요하게 생각하기",main:["배려하는 사람","도전하는 사람"],grow:["사고하는 사람","성찰하는 사람"]},
+  KCRP:{emoji:"🏡",name:"책임감 있는 협력가",desc:"맡은 일을 끝까지 잘 해요.",strength:"믿을 수 있는 태도",growth:"새로운 시도 해보기",main:["원칙을 지키는 사람","의사소통하는 사람"],grow:["도전하는 사람","열린 마음을 가진 사람"]},
+  KCBO:{emoji:"🌸",name:"부드러운 공감형",desc:"친구들과 잘 지내는 평화로운 스타일이에요.",strength:"관계 맺기",growth:"결정을 스스로 내려보기",main:["배려하는 사람","열린 마음을 가진 사람"],grow:["원칙을 지키는 사람","도전하는 사람"]},
+  KCBP:{emoji:"🏅",name:"성실한 모범생",desc:"규칙을 잘 지키고 책임감이 강해요.",strength:"꾸준함",growth:"다양한 방법 시도하기",main:["원칙을 지키는 사람","지식이 풍부한 사람"],grow:["도전하는 사람","열린 마음을 가진 사람"]},
+};
+
+const axisNames={I:"탐구형(I)",K:"지식형(K)",T:"사고형(T)",C:"공감형(C)",R:"도전형(R)",B:"신중형(B)",O:"개방형(O)",P:"원칙형(P)"};
+let answers={},currentSection=0,studentName="";
+
+function startQuiz(){
+  studentName=document.getElementById("studentName").value.trim()||"친구";
+  document.getElementById("intro").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  renderSection();
+}
+
+function renderSection(){
+  const sec=SECTIONS[currentSection],startQ=currentSection*6;
+  document.getElementById("progressText").textContent=`${sec.emoji} ${sec.title}`;
+  document.getElementById("progressCount").textContent=`${startQ}/24`;
+  document.getElementById("progressFill").style.width=(startQ/24*100)+"%";
+  document.getElementById("sectionHeader").innerHTML=`<div class="section-header">${sec.emoji} ${currentSection+1}/4 | ${sec.title} 영역</div>`;
+  let html="";
+  sec.questions.forEach((q,qi)=>{
+    const key=`s${currentSection}q${qi}`,ans=answers[key];
+    html+=`<div class="question-card ${ans!==undefined?'answered':''}" id="card_${key}">
+      <div class="q-number">문항 ${startQ+qi+1}</div>
+      <div class="q-text">나는 ${q.text}</div>
+      <div class="options">
+        <button class="opt-btn ${ans===0?'sel-a':''}" onclick="selectAnswer('${key}',0,${q.reverse})">① 나와 비슷하다</button>
+        <button class="opt-btn ${ans===1?'sel-b':''}" onclick="selectAnswer('${key}',1,${q.reverse})">② 잘 모르겠다</button>
+        <button class="opt-btn ${ans===2?'sel-c':''}" onclick="selectAnswer('${key}',2,${q.reverse})">③ 나와 반대다</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById("questionsContainer").innerHTML=html;
+  updateNavButtons();updateAnsweredCount();
+}
+
+function selectAnswer(key,val,reverse){
+  answers[key]=val;
+  const card=document.getElementById("card_"+key);
+  card.classList.add("answered");
+  card.querySelectorAll(".opt-btn").forEach((b,i)=>{
+    b.classList.remove("sel-a","sel-b","sel-c");
+    if(i===val)b.classList.add(["sel-a","sel-b","sel-c"][val]);
+  });
+  updateNavButtons();updateAnsweredCount();
+}
+
+function updateAnsweredCount(){
+  let done=0;
+  for(let i=0;i<6;i++)if(answers[`s${currentSection}q${i}`]!==undefined)done++;
+  document.getElementById("answeredCount").textContent=`이 영역 ${done}/6 완료`;
+}
+function sectionAnswered(){
+  for(let i=0;i<6;i++)if(answers[`s${currentSection}q${i}`]===undefined)return false;
+  return true;
+}
+function updateNavButtons(){
+  document.getElementById("prevBtn").style.display=currentSection===0?"none":"inline-block";
+  const nb=document.getElementById("nextBtn");
+  nb.textContent=currentSection<3?"다음 →":"결과 보기 🎉";
+  nb.disabled=!sectionAnswered();
+}
+function prevSection(){if(currentSection>0){currentSection--;renderSection();window.scrollTo(0,0);}}
+function nextSection(){if(currentSection<3){currentSection++;renderSection();window.scrollTo(0,0);}else{showResult();}}
+
+function calcScores(){
+  const s={I:0,K:0,T:0,C:0,R:0,B:0,O:0,P:0};
+  SECTIONS.forEach((sec,si)=>{
+    const[a1,a2]=sec.axis;
+    sec.questions.forEach((q,qi)=>{
+      let pts=[2,1,0][answers[`s${si}q${qi}`]];
+      if(q.reverse)pts=2-pts;
+      s[a1]+=pts;s[a2]+=(2-pts);
+    });
+  });
+  return s;
+}
+
+function showResult(){
+  const scores=calcScores();
+  const type=(scores.I>=scores.K?"I":"K")+(scores.T>=scores.C?"T":"C")+(scores.R>=scores.B?"R":"B")+(scores.O>=scores.P?"O":"P");
+  const info=TYPES[type];
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("result").style.display="block";
+
+  document.getElementById("scName").textContent=`${studentName}의 IBTI 결과`;
+  document.getElementById("scEmoji").textContent=info.emoji;
+  document.getElementById("scType").textContent=type;
+  document.getElementById("scTypeName").textContent=info.name;
+  document.getElementById("scDesc").textContent=info.desc;
+
+  const axes=[["I","K"],["T","C"],["R","B"],["O","P"]];
+  let axHtml="";
+  axes.forEach(([a1,a2])=>{
+    const s1=scores[a1],s2=scores[a2],tot=s1+s2||1,p=Math.round(s1/tot*100);
+    axHtml+=`<div class="sc-axis-row">
+      <div class="sc-axis-label">
+        <span style="color:${s1>=s2?'#ff6b35':'#bbb'};font-weight:${s1>=s2?800:400}">${axisNames[a1]} ${s1}점</span>
+        <span style="color:${s2>s1?'#4ecdc4':'#bbb'};font-weight:${s2>s1?800:400}">${s2}점 ${axisNames[a2]}</span>
+      </div>
+      <div class="sc-bar">
+        <div style="width:${p}%;background:linear-gradient(90deg,#ff6b35,#ff9a6e);"></div>
+        <div style="width:${100-p}%;background:linear-gradient(90deg,#4ecdc4,#81e3dd);"></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById("scAxes").innerHTML=axHtml;
+  document.getElementById("scMainTags").innerHTML=info.main.map(t=>`<div class="sc-tag main">⭐ ${t}</div>`).join("");
+  document.getElementById("scGrowTags").innerHTML=info.grow.map(t=>`<div class="sc-tag grow">🌱 ${t}</div>`).join("");
+  document.getElementById("innerStrength").innerHTML=`<h3>💪 내가 잘하는 점</h3><p><span class="highlight">${info.strength}</span></p>`;
+  document.getElementById("innerGrowth").innerHTML=`<h3>🌱 더 성장하면 좋은 점</h3><p>${info.growth}</p>`;
+
+  window.scrollTo(0,0);
+}
+
+async function saveImage(){
+  const btn=document.getElementById("saveBtn");
+  const overlay=document.getElementById("savingOverlay");
+  btn.disabled=true;
+  overlay.classList.add("show");
+  try{
+    const target=document.getElementById("captureArea");
+    const canvas=await html2canvas(target,{
+      scale:2,
+      useCORS:true,
+      allowTaint:true,
+      backgroundColor:"#fff8f4",
+      logging:false,
+    });
+    canvas.toBlob((blob)=>{
+      if(!blob){
+        alert("이미지 변환에 실패했어요. 스크린샷을 이용해 주세요!");
+        overlay.classList.remove("show");
+        btn.disabled=false;
+        return;
+      }
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url;
+      a.download=`IBTI_결과_${studentName}.png`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(()=>{URL.revokeObjectURL(url);document.body.removeChild(a);},1000);
+      overlay.classList.remove("show");
+      btn.disabled=false;
+    },"image/png");
+  }catch(e){
+    console.error(e);
+    alert("📸 자동 저장이 안 될 경우, 화면 캡처로 저장해 주세요!\n\n• PC: Win+Shift+S\n• 모바일: 전원+볼륨다운 동시 누르기");
+    overlay.classList.remove("show");
+    btn.disabled=false;
+  }
+}
+
+function resetQuiz(){
+  answers={};currentSection=0;
+  document.getElementById("result").style.display="none";
+  document.getElementById("intro").style.display="flex";
+  document.getElementById("studentName").value="";
+}
+</script>
+</body>
+</html>
